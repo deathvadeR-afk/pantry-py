@@ -12,6 +12,8 @@ def median(values: list[Decimal]) -> Decimal:
         raise ValueError("median of nothing")
     ordered = sorted(values)
     mid = len(ordered) // 2
+    if len(ordered) % 2 == 0:
+        return round_money((ordered[mid - 1] + ordered[mid]) / 2)
     return round_money(ordered[mid])
 
 
