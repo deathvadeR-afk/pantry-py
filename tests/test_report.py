@@ -18,6 +18,29 @@ def test_median_of_nothing_is_an_error():
         median([])
 
 
+def test_median_even_count_of_two_values_returns_their_average():
+    values = [D("1.00"), D("2.00")]
+    assert median(values) == D("1.50")
+
+
+def test_median_even_count_of_four_values_averages_middle_two():
+    assert median([D("10.00"), D("20.00"), D("30.00"), D("40.00")]) == D("25.00")
+
+
+def test_median_even_count_unsorted_uses_middle_values_after_sorting():
+    assert median([D("10"), D("3"), D("1"), D("2")]) == D("2.50")
+
+
+def test_median_even_count_half_cent_average_rounds_up():
+    assert median([D("0.01"), D("0.02")]) == D("0.02")
+
+
+def test_median_even_count_leaves_callers_list_in_original_order():
+    values = [D("2.00"), D("1.00")]
+    median(values)
+    assert values == [D("2.00"), D("1.00")]
+
+
 def test_sales_by_category_adds_up_each_category():
     rows = [
         {"category": "food", "amount": D("2.50")},
