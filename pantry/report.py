@@ -3,7 +3,7 @@
 from collections import defaultdict
 from decimal import Decimal
 
-from .money import round_money
+from .money import allocate, round_money
 
 
 def median(values: list[Decimal]) -> Decimal:
@@ -21,6 +21,16 @@ def sales_by_category(rows: list[dict]) -> dict[str, Decimal]:
     for row in rows:
         totals[row["category"]] += row["amount"]
     return dict(totals)
+
+
+def share_by_category(totals: dict[str, Decimal]) -> dict[str, Decimal]:
+    """Each category's share of the total, as a percentage to the cent; the shares add up to exactly 100.00."""
+    if any(total < 0 for total in totals.values()):
+        raise ValueError("totals must not be negative")
+    if not totals:
+        return {}
+    parts = allocate(Decimal("100"), list(totals.values()))
+    return dict(zip(totals.keys(), parts))
 
 
 def top_n(totals: dict[str, Decimal], n: int) -> list[tuple[str, Decimal]]:

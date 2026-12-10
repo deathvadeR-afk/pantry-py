@@ -2,6 +2,7 @@ from decimal import Decimal as D
 
 import pytest
 
+from pantry import report
 from pantry.report import median, moving_average, sales_by_category, top_n
 
 
@@ -47,3 +48,38 @@ def test_moving_average():
 
 def test_moving_average_window_longer_than_data():
     assert moving_average([D(1), D(2)], 3) == []
+
+
+def test_share_by_category_gives_each_share_of_100():
+    totals = {"dairy": D("60.00"), "bakery": D("30.00"), "drinks": D("10.00")}
+    assert report.share_by_category(totals) == {"dairy": D("60.00"), "bakery": D("30.00"), "drinks": D("10.00")}
+
+
+def test_share_by_category_gives_extra_cent_to_first():
+    totals = {"a": D("10.00"), "b": D("10.00"), "c": D("10.00")}
+    assert report.share_by_category(totals) == {"a": D("33.34"), "b": D("33.33"), "c": D("33.33")}
+
+
+def test_share_by_category_keeps_input_order():
+    totals = {"dairy": D("60.00"), "bakery": D("30.00"), "drinks": D("10.00")}
+    assert list(report.share_by_category(totals).keys()) == ["dairy", "bakery", "drinks"]
+
+
+def test_share_by_category_of_empty_dict_is_empty():
+    assert report.share_by_category({}) == {}
+
+
+def test_share_by_category_all_zero_raises():
+    with pytest.raises(ValueError):
+        report.share_by_category({"a": D("0"), "b": D("0")})
+
+
+def test_share_by_category_negative_total_raises():
+    with pytest.raises(ValueError, match="totals must not be negative"):
+        report.share_by_category({"a": D("-5.00"), "b": D("15.00")})
+
+
+def test_share_by_category_does_not_change_input():
+    totals = {"dairy": D("60.00"), "bakery": D("30.00"), "drinks": D("10.00")}
+    report.share_by_category(totals)
+    assert list(totals.items()) == [("dairy", D("60.00")), ("bakery", D("30.00")), ("drinks", D("10.00"))]
